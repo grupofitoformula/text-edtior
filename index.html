@@ -3,308 +3,606 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Artigos - Espaço Taori</title>
+    <title>Editor de Artigos SEO - Espaço Taori</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Estilos base do editor para refletir o design final da Taori */
+        /* === EDITOR === */
         #editor {
             min-height: 500px;
             outline: none;
-            font-family: inherit, Arial, sans-serif;
-            color: #444444;
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #2c2c2c;
             line-height: 1.8;
             width: 100%;
-            padding-bottom: 50px;
+            padding-bottom: 60px;
+            font-size: 17px;
         }
         #editor[placeholder]:empty:before {
             content: attr(placeholder);
             color: #9ca3af;
             font-style: italic;
+            font-family: system-ui, sans-serif;
+            font-size: 15px;
         }
 
-        /* Simulação Visual do Editor */
-        #editor p { margin: 0 0 20px 0; font-size: 16px; }
-        #editor h2 { font-size: 32px; line-height: 1.2; font-weight: bold; color: #ff2f7d; margin: 0 0 24px 0; letter-spacing: -0.5px; }
-        #editor h3 { font-size: 24px; line-height: 1.3; font-weight: bold; color: #222222; margin: 0 0 16px 0; }
-        #editor h4 { font-size: 20px; line-height: 1.4; font-weight: bold; color: #222222; margin: 0 0 10px 0; }
-        #editor blockquote { border-left: 4px solid #cbd5e1; padding-left: 1rem; color: #475569; margin: 1em 0; font-style: italic; background-color: #f8fafc; padding-top: 8px; padding-bottom: 8px;}
+        #editor p { margin: 0 0 20px 0; font-size: 17px; }
+        #editor h2 { font-size: 30px; line-height: 1.2; font-weight: 700; color: #ff2f7d; margin: 32px 0 16px 0; letter-spacing: -0.5px; font-family: system-ui, sans-serif; }
+        #editor h2:first-child { margin-top: 0; }
+        #editor h3 { font-size: 23px; line-height: 1.3; font-weight: 700; color: #222222; margin: 28px 0 12px 0; font-family: system-ui, sans-serif; }
+        #editor h4 { font-size: 19px; line-height: 1.4; font-weight: 700; color: #222222; margin: 24px 0 10px 0; font-family: system-ui, sans-serif; }
+        #editor blockquote { border-left: 4px solid #ff2f7d; padding: 12px 20px; color: #555; margin: 24px 0; font-style: italic; background-color: #fdf4f7; border-radius: 0 8px 8px 0;}
         #editor ul { list-style-type: disc; padding-left: 2rem; margin-bottom: 20px; }
         #editor ol { list-style-type: decimal; padding-left: 2rem; margin-bottom: 20px; }
         #editor a { color: #ff2f7d; text-decoration: underline; cursor: pointer; }
+        #editor img { max-width: 100%; height: auto; border-radius: 8px; margin: 20px 0; display: block; }
+        #editor figure { margin: 24px 0; }
+        #editor figcaption { font-size: 14px; color: #666; text-align: center; margin-top: 8px; font-style: italic; font-family: system-ui, sans-serif; }
 
+        /* Scrollbar elegante */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+        /* Animações */
         @keyframes slideUp {
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
         .toast-enter { animation: slideUp 0.3s ease-out forwards; }
 
-        .color-picker-wrapper { position: relative; display: inline-block; }
-        .color-picker-wrapper input[type="color"] {
-            opacity: 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: pointer;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+
+        /* SEO Score Ring */
+        .score-ring { transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease; }
+
+        /* Modal */
+        .modal-overlay {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Toolbar buttons */
+        .tb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border-radius: 6px;
+            color: #475569;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+        .tb-btn:hover { background: #e2e8f0; color: #0f172a; }
+        .tb-btn.active { background: #fce7f3; color: #ff2f7d; }
+
+        /* Status badge */
+        .seo-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        .seo-item:hover { background: #f8fafc; }
+        .seo-icon {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .seo-ok { background: #dcfce7; color: #15803d; }
+        .seo-warn { background: #fef3c7; color: #b45309; }
+        .seo-bad { background: #fee2e2; color: #b91c1c; }
+
+        /* Tooltip */
+        [data-tooltip] { position: relative; }
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -32px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 100;
+            pointer-events: none;
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col h-screen overflow-hidden" style="font-family: system-ui, -apple-system, sans-serif;">
 
-    <header class="bg-white border-b border-slate-200 py-3 px-6 shadow-sm flex items-center justify-between shrink-0 z-10">
-        <div>
-            <h1 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff2f7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 Z"/></svg>
-                Editor Avançado Taori
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">Otimizado para Widget de Texto do Elementor (WP) - Código Limpo e Semântico.</p>
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200 py-3 px-6 flex items-center justify-between shrink-0 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #ff2f7d, #ff6b9d);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 Z"/></svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-slate-900 leading-tight">Editor Taori</h1>
+                <p class="text-xs text-slate-500">Escreva, otimize e cole no Elementor</p>
+            </div>
         </div>
-        <button onclick="processAndCopy()" class="bg-[#ff2f7d] hover:bg-[#e02068] text-white px-5 py-2 rounded-lg font-medium transition-colors shadow-sm flex items-center gap-2 text-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            Copiar HTML Final
-        </button>
+
+        <div class="flex items-center gap-2">
+            <button onclick="openSettings()" class="tb-btn" data-tooltip="Configurações">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button onclick="openPreviewModal()" class="text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-3 py-2 rounded-lg flex items-center gap-2 font-medium transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                Visualizar
+            </button>
+            <button onclick="processAndCopy()" class="text-white px-5 py-2 rounded-lg font-semibold transition-all shadow-sm flex items-center gap-2 text-sm hover:shadow-md hover:scale-105" style="background: linear-gradient(135deg, #ff2f7d, #ff6b9d);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                Copiar para Elementor
+            </button>
+        </div>
     </header>
 
-    <main class="flex-1 w-full mx-auto p-4 flex gap-4 overflow-hidden h-full">
+    <!-- MAIN -->
+    <main class="flex-1 w-full flex overflow-hidden">
 
-        <!-- Coluna Esquerda: Editor -->
-        <div class="flex-1 flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden w-1/2">
+        <!-- COLUNA EDITOR -->
+        <div class="flex-1 flex flex-col bg-white overflow-hidden border-r border-slate-200">
 
-            <div class="bg-slate-50 border-b border-slate-200 p-2 flex flex-wrap gap-1 items-center sticky top-0 z-20">
-                <!-- Toolbar Básica -->
-                <button onclick="formatDoc('undo')" class="p-1.5 rounded hover:bg-slate-200 text-slate-600 transition" title="Desfazer (Ctrl+Z)">
+            <!-- BARRA DE PALAVRA-CHAVE -->
+            <div class="bg-white border-b border-slate-200 px-6 py-3 shrink-0 flex items-center gap-3">
+                <div class="flex items-center gap-2 flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2f7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <label class="text-sm font-semibold text-slate-700 shrink-0">Palavra-chave foco:</label>
+                    <input
+                        type="text"
+                        id="focus-keyword"
+                        placeholder="ex: yoga restaurativo, terapia holística..."
+                        class="flex-1 text-sm px-3 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:border-pink-400 focus:ring-1 focus:ring-pink-200"
+                        oninput="triggerUpdate()"
+                    />
+                </div>
+                <span class="text-xs text-slate-400 hidden md:block">O sistema vai analisar como ela aparece no seu texto</span>
+            </div>
+
+            <!-- TOOLBAR PRINCIPAL -->
+            <div class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap gap-1 items-center shrink-0">
+                <!-- Histórico -->
+                <button onclick="formatDoc('undo')" class="tb-btn" data-tooltip="Desfazer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
                 </button>
-                <button onclick="formatDoc('redo')" class="p-1.5 rounded hover:bg-slate-200 text-slate-600 transition" title="Refazer (Ctrl+Y)">
+                <button onclick="formatDoc('redo')" class="tb-btn" data-tooltip="Refazer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
                 </button>
 
-                <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
-                <select onchange="formatDoc('formatBlock', this.value); this.selectedIndex=0;" class="px-2 py-1 text-sm border border-slate-300 rounded bg-white text-slate-700 hover:border-slate-400 focus:outline-none h-8 max-w-[120px]">
-                    <option value="" disabled selected>Estilos</option>
-                    <option value="P">Texto Normal</option>
-                    <option value="H2">Título 2</option>
-                    <option value="H3">Título 3</option>
-                    <option value="H4">Título 4</option>
+                <!-- Estilos -->
+                <select onchange="formatDoc('formatBlock', this.value); this.selectedIndex=0;" class="px-2 py-1 text-sm border border-slate-200 rounded bg-white text-slate-700 hover:border-slate-400 focus:outline-none focus:border-pink-400 h-8 cursor-pointer">
+                    <option value="" disabled selected>Estilo de texto</option>
+                    <option value="P">Parágrafo normal</option>
+                    <option value="H2">Subtítulo H2 (principal)</option>
+                    <option value="H3">Subtítulo H3</option>
+                    <option value="H4">Subtítulo H4</option>
                     <option value="BLOCKQUOTE">Citação</option>
                 </select>
 
-                <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
-                <button onclick="formatDoc('bold')" class="p-1.5 rounded hover:bg-slate-200 text-slate-700 transition" title="Negrito">
+                <!-- Formatação -->
+                <button onclick="formatDoc('bold')" class="tb-btn" data-tooltip="Negrito (Ctrl+B)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 12a4 4 0 0 0 0-8H6v8"/><path d="M15 20a4 4 0 0 0 0-8H6v8Z"/></svg>
                 </button>
-                <button onclick="formatDoc('italic')" class="p-1.5 rounded hover:bg-slate-200 text-slate-700 transition" title="Itálico">
+                <button onclick="formatDoc('italic')" class="tb-btn" data-tooltip="Itálico (Ctrl+I)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg>
                 </button>
-                <button onclick="formatDoc('underline')" class="p-1.5 rounded hover:bg-slate-200 text-slate-700 transition" title="Sublinhado">
+                <button onclick="formatDoc('underline')" class="tb-btn" data-tooltip="Sublinhado">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></svg>
                 </button>
 
-                <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
-                <div class="color-picker-wrapper p-1.5 rounded hover:bg-slate-200 transition cursor-pointer flex items-center gap-1" title="Cor do Texto">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="m6 16 6-12 6 12"/><path d="M8 12h8"/></svg>
-                    <div id="text-color-indicator" class="w-3 h-3 rounded-full bg-slate-800 border border-slate-300 pointer-events-none"></div>
-                    <input type="color" onchange="applyColor('foreColor', this.value, 'text-color-indicator')" value="#444444">
-                </div>
-
-                <div class="w-px h-5 bg-slate-300 mx-1"></div>
-
-                <button onclick="formatDoc('insertUnorderedList')" class="p-1.5 rounded hover:bg-slate-200 text-slate-700 transition" title="Lista com Marcadores">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+                <!-- Listas -->
+                <button onclick="formatDoc('insertUnorderedList')" class="tb-btn" data-tooltip="Lista com bullets">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg>
                 </button>
-                <button onclick="addLink()" class="p-1.5 rounded hover:bg-slate-200 text-slate-700 transition" title="Inserir Link">
+                <button onclick="formatDoc('insertOrderedList')" class="tb-btn" data-tooltip="Lista numerada">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+                </button>
+
+                <div class="w-px h-5 bg-slate-200 mx-1"></div>
+
+                <!-- Inserir -->
+                <button onclick="openLinkModal()" class="tb-btn" data-tooltip="Inserir link">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                 </button>
-                <button onclick="formatDoc('removeFormat')" class="p-1.5 rounded hover:bg-red-100 text-red-600 transition ml-auto" title="Limpar Formatação">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M11.5 5.5l1.5-1.5h8"/><path d="M18 7v4m-3.5 3.5-3 3-5-5 5.5-5.5"/></svg>
+                <button onclick="openImageModal()" class="tb-btn" data-tooltip="Inserir imagem">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                 </button>
+
+                <div class="w-px h-5 bg-slate-200 mx-1"></div>
+
+                <!-- Blocos especiais (em dropdown para limpar UI) -->
+                <div class="relative">
+                    <button onclick="toggleBlocksMenu()" id="blocks-btn" class="tb-btn flex items-center gap-1 px-2" data-tooltip="Blocos especiais Taori">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2f7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        <span class="text-xs font-semibold" style="color: #ff2f7d;">Blocos</span>
+                    </button>
+                    <div id="blocks-menu" class="hidden absolute left-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl z-30 w-56 fade-in">
+                        <button onclick="insertCustomBlock('event'); closeBlocksMenu();" class="w-full text-left px-3 py-2.5 hover:bg-pink-50 flex items-start gap-3 border-b border-slate-100">
+                            <span class="w-2 h-2 rounded-full bg-pink-500 mt-2 shrink-0"></span>
+                            <div>
+                                <div class="text-sm font-semibold text-slate-800">Item de Agenda</div>
+                                <div class="text-xs text-slate-500">Evento com data e descrição</div>
+                            </div>
+                        </button>
+                        <button onclick="insertCustomBlock('highlight'); closeBlocksMenu();" class="w-full text-left px-3 py-2.5 hover:bg-pink-50 flex items-start gap-3 border-b border-slate-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff2f7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-1 shrink-0"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                            <div>
+                                <div class="text-sm font-semibold text-slate-800">Caixa de Destaque</div>
+                                <div class="text-xs text-slate-500">Aviso ou informação importante</div>
+                            </div>
+                        </button>
+                        <button onclick="insertCustomBlock('check'); closeBlocksMenu();" class="w-full text-left px-3 py-2.5 hover:bg-pink-50 flex items-start gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff2f7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="mt-1 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+                            <div>
+                                <div class="text-sm font-semibold text-slate-800">Lista com Checks</div>
+                                <div class="text-xs text-slate-500">Cada linha vira um item ✔</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="w-px h-5 bg-slate-200 mx-1"></div>
+
+                <button onclick="formatDoc('removeFormat')" class="tb-btn" data-tooltip="Limpar formatação">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><path d="m15 15 5 5"/><path d="m20 15-5 5"/></svg>
+                </button>
+
+                <!-- Stats inline -->
+                <div class="ml-auto flex items-center gap-3 text-xs text-slate-500">
+                    <span id="word-count" class="font-medium">0 palavras</span>
+                    <span class="text-slate-300">·</span>
+                    <span id="read-time">0 min de leitura</span>
+                </div>
             </div>
 
-            <!-- Toolbar BLOCOS CUSTOMIZADOS -->
-            <div class="bg-pink-50/60 border-b border-slate-200 p-2 flex gap-2 items-center shrink-0">
-                <span class="text-xs font-semibold text-pink-800 uppercase tracking-wider ml-1">Blocos Especiais:</span>
-
-                <button onmousedown="insertCustomBlock('event', event)" class="text-xs bg-white border border-pink-200 hover:bg-pink-100 hover:border-pink-300 text-pink-700 px-3 py-1.5 rounded shadow-sm transition-colors flex items-center gap-1 font-medium" title="Transformar texto selecionado em Agenda">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="#ff2f7d" stroke="#ff2f7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/></svg>
-                    Item de Agenda
-                </button>
-
-                <button onmousedown="insertCustomBlock('highlight', event)" class="text-xs bg-white border border-pink-200 hover:bg-pink-100 hover:border-pink-300 text-pink-700 px-3 py-1.5 rounded shadow-sm transition-colors flex items-center gap-1 font-medium" title="Transformar texto selecionado em Destaque">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                    Caixa Destaque
-                </button>
-
-                <button onmousedown="insertCustomBlock('check', event)" class="text-xs bg-white border border-pink-200 hover:bg-pink-100 hover:border-pink-300 text-pink-700 px-3 py-1.5 rounded shadow-sm transition-colors flex items-center gap-1 font-medium" title="Transformar linhas selecionadas em Lista ✔">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>
-                    Lista (✔)
-                </button>
-            </div>
-
-            <div class="bg-gray-100 flex-1 overflow-y-auto relative p-4">
-                <div class="bg-white mx-auto shadow-md rounded border border-slate-200 min-h-full max-w-[800px]">
-                    <div id="editor" class="p-8 focus:outline-none" contenteditable="true" placeholder="Cole ou digite seu texto aqui. Selecione o texto e use os botões rosas acima para criar os blocos."></div>
+            <!-- ÁREA DO EDITOR -->
+            <div class="bg-slate-100 flex-1 overflow-y-auto py-6 px-4">
+                <div class="bg-white mx-auto shadow-sm rounded-lg border border-slate-200 max-w-[760px]">
+                    <div id="editor" class="px-10 py-8 focus:outline-none" contenteditable="true" placeholder="Comece a escrever ou cole seu texto aqui. Use os estilos da barra de ferramentas para criar Subtítulos H2 (que ajudam o Google a entender seu artigo)..."></div>
                 </div>
             </div>
         </div>
 
-        <!-- Coluna Direita: Abas -->
-        <div class="flex-1 flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden w-1/2">
-
-            <div class="flex border-b border-slate-200 bg-slate-50 shrink-0">
-                <button onclick="switchTab('preview')" id="btn-tab-preview" class="flex-1 py-3 px-4 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 bg-white transition-colors flex justify-center items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                    Preview Real
-                </button>
-                <button onclick="switchTab('code')" id="btn-tab-code" class="flex-1 py-3 px-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 border-b-2 border-transparent transition-colors flex justify-center items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                    Código HTML
-                </button>
-                <button onclick="switchTab('settings')" id="btn-tab-settings" class="flex-1 py-3 px-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 border-b-2 border-transparent transition-colors flex justify-center items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-                    Cores / Setup
-                </button>
-            </div>
-
-            <div class="flex-1 overflow-y-auto relative bg-slate-50">
-
-                <div id="tab-preview" class="absolute inset-0 p-6 overflow-y-auto w-full bg-white block">
-                    <div id="live-preview-container" class="mx-auto w-full max-w-[800px] pointer-events-none">
-                        <div class="text-center text-slate-400 mt-20 flex flex-col items-center gap-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                            <p>O preview do HTML aparecerá aqui conforme você digita.</p>
+        <!-- SIDEBAR SEO -->
+        <aside class="w-80 bg-white flex flex-col overflow-hidden shrink-0">
+            <!-- Score Card -->
+            <div class="px-5 pt-5 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-4">
+                    <div class="relative w-20 h-20 shrink-0">
+                        <svg width="80" height="80" viewBox="0 0 80 80" class="-rotate-90">
+                            <circle cx="40" cy="40" r="34" stroke="#f1f5f9" stroke-width="8" fill="none"/>
+                            <circle id="score-ring" class="score-ring" cx="40" cy="40" r="34" stroke="#ff2f7d" stroke-width="8" fill="none" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-linecap="round"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="score-num" class="text-2xl font-bold text-slate-900">0</span>
                         </div>
                     </div>
-                </div>
-
-                <div id="tab-code" class="absolute inset-0 hidden">
-                    <textarea id="output" readonly class="w-full h-full bg-slate-900 text-green-400 p-4 font-mono text-sm focus:outline-none resize-none" placeholder="O código HTML fluído e responsivo aparecerá aqui..."></textarea>
-                </div>
-
-                <div id="tab-settings" class="absolute inset-0 p-6 hidden">
-                    <div class="max-w-md space-y-5">
-                        <div class="bg-slate-100 p-3 rounded-lg border border-slate-200">
-                            <label class="flex items-start gap-2 cursor-pointer">
-                                <input type="checkbox" id="cfg-use-container" class="mt-1 rounded text-[#ff2f7d] focus:ring-[#ff2f7d]" checked onchange="triggerUpdate()">
-                                <div>
-                                    <span class="block text-sm font-semibold text-slate-700">Envolver com Container Fluido</span>
-                                </div>
-                            </label>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Família da Fonte</label>
-                            <input type="text" id="cfg-font" value="inherit" oninput="triggerUpdate()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Texto (P)</label>
-                                <div class="flex items-center gap-2 bg-white p-1 rounded border border-slate-300">
-                                    <input type="color" id="cfg-p-color" value="#444444" oninput="triggerUpdate()" class="w-6 h-6 p-0 border-0 rounded cursor-pointer">
-                                    <span class="text-xs text-slate-500 font-mono" id="lbl-p-color">#444444</span>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Destaque (H2)</label>
-                                <div class="flex items-center gap-2 bg-white p-1 rounded border border-slate-300">
-                                    <input type="color" id="cfg-h2-color" value="#ff2f7d" oninput="triggerUpdate()" class="w-6 h-6 p-0 border-0 rounded cursor-pointer">
-                                    <span class="text-xs text-slate-500 font-mono" id="lbl-h2-color">#ff2f7d</span>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Subtítulos (H3/H4)</label>
-                                <div class="flex items-center gap-2 bg-white p-1 rounded border border-slate-300">
-                                    <input type="color" id="cfg-h3-color" value="#222222" oninput="triggerUpdate()" class="w-6 h-6 p-0 border-0 rounded cursor-pointer">
-                                    <span class="text-xs text-slate-500 font-mono" id="lbl-h3-color">#222222</span>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Links (A)</label>
-                                <div class="flex items-center gap-2 bg-white p-1 rounded border border-slate-300">
-                                    <input type="color" id="cfg-a-color" value="#ff2f7d" oninput="triggerUpdate()" class="w-6 h-6 p-0 border-0 rounded cursor-pointer">
-                                    <span class="text-xs text-slate-500 font-mono" id="lbl-a-color">#ff2f7d</span>
-                                </div>
-                            </div>
-                        </div>
+                    <div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Score SEO</div>
+                        <div id="score-label" class="text-sm font-semibold text-slate-700 mt-0.5">Comece a escrever</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Pontuação de 0 a 100</div>
                     </div>
                 </div>
-
             </div>
-        </div>
+
+            <!-- Checklist -->
+            <div class="flex-1 overflow-y-auto px-3 py-3">
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2">Checklist SEO</div>
+                <div id="seo-checklist" class="space-y-0.5"></div>
+
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2 mt-5">Legibilidade</div>
+                <div id="readability-list" class="space-y-0.5"></div>
+            </div>
+
+            <!-- Footer dica -->
+            <div class="border-t border-slate-200 px-4 py-3 bg-slate-50 text-xs text-slate-600 leading-relaxed">
+                <div class="flex items-start gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff2f7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <span><strong class="text-slate-700">Dica:</strong> Score 70+ é ótimo para publicação. Nenhum item é obrigatório, mas mais verdes = mais visibilidade.</span>
+                </div>
+            </div>
+        </aside>
     </main>
 
+    <!-- MODAL: LINK -->
+    <div id="modal-link" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 fade-in">
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Inserir link</h3>
+            <p class="text-sm text-slate-500 mb-4">Selecione o texto antes de abrir este menu</p>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">URL</label>
+            <input type="url" id="link-url" placeholder="https://espacotaori.com.br/..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-pink-400">
+            <label class="flex items-center gap-2 mt-3 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="link-external" class="rounded text-pink-500 focus:ring-pink-400">
+                <span>Abrir em nova aba (link externo)</span>
+            </label>
+            <div class="flex gap-2 mt-5 justify-end">
+                <button onclick="closeModal('modal-link')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                <button onclick="confirmLink()" class="px-4 py-2 text-sm font-semibold text-white rounded-lg" style="background: #ff2f7d;">Inserir link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IMAGEM -->
+    <div id="modal-image" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 fade-in">
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Inserir imagem</h3>
+            <p class="text-sm text-slate-500 mb-4">Cole a URL e descreva a imagem (importante para SEO e acessibilidade)</p>
+
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">URL da imagem</label>
+            <input type="url" id="img-url" placeholder="https://espacotaori.com.br/wp-content/uploads/..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-pink-400 mb-3">
+
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Texto alternativo (ALT) <span class="text-pink-500">*</span></label>
+            <input type="text" id="img-alt" placeholder="Ex: Mulher praticando yoga em ambiente iluminado" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-pink-400 mb-1">
+            <p class="text-xs text-slate-400 mb-3">Descreva o que a imagem mostra. Obrigatório para SEO.</p>
+
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Legenda (opcional)</label>
+            <input type="text" id="img-caption" placeholder="Aparece abaixo da imagem" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-pink-400">
+
+            <div class="flex gap-2 mt-5 justify-end">
+                <button onclick="closeModal('modal-image')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                <button onclick="confirmImage()" class="px-4 py-2 text-sm font-semibold text-white rounded-lg" style="background: #ff2f7d;">Inserir imagem</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PREVIEW -->
+    <div id="modal-preview" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col fade-in">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 shrink-0">
+                <h3 class="text-lg font-bold text-slate-900">Visualização do artigo</h3>
+                <button onclick="closeModal('modal-preview')" class="tb-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div id="preview-content" class="flex-1 overflow-y-auto p-8"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: SETTINGS -->
+    <div id="modal-settings" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 fade-in">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Configurações</h3>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Cor principal (títulos H2 e destaques)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="color" id="cfg-primary" value="#ff2f7d" oninput="updatePrimaryColor()" class="w-10 h-10 rounded border border-slate-300 cursor-pointer">
+                        <input type="text" id="cfg-primary-text" value="#ff2f7d" oninput="syncPrimaryText()" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:border-pink-400">
+                    </div>
+                </div>
+
+                <div class="bg-slate-100 p-3 rounded-lg">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="cfg-use-container" checked onchange="triggerUpdate()" class="mt-0.5 rounded text-pink-500 focus:ring-pink-400">
+                        <div>
+                            <div class="text-sm font-semibold text-slate-700">Envolver em container</div>
+                            <div class="text-xs text-slate-500">Adiciona um div wrapper ao redor do HTML</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Domínio interno (para SEO)</label>
+                    <input type="text" id="cfg-domain" value="espacotaori.com.br" oninput="triggerUpdate()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-pink-400">
+                    <p class="text-xs text-slate-500 mt-1">Links para este domínio serão considerados "internos" no SEO</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end mt-6">
+                <button onclick="closeModal('modal-settings')" class="px-4 py-2 text-sm font-semibold text-white rounded-lg" style="background: #ff2f7d;">Pronto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
     <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 hidden z-50">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <svg id="toast-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         <span id="toast-msg" class="text-sm font-medium">Copiado!</span>
     </div>
 
     <script>
+        // ============= STATE =============
         const editor = document.getElementById('editor');
-        const livePreview = document.getElementById('live-preview-container');
-        const outputCode = document.getElementById('output');
+        const keywordInput = document.getElementById('focus-keyword');
+        let savedSelection = null;
 
-        ['p', 'h2', 'h3', 'a'].forEach(id => {
-            const input = document.getElementById(`cfg-${id}-color`);
-            const label = document.getElementById(`lbl-${id}-color`);
-            if(input) { input.addEventListener('input', (e) => label.textContent = e.target.value.toLowerCase()); }
-        });
+        // ============= INIT =============
+        document.execCommand('defaultParagraphSeparator', false, 'p');
 
-        editor.addEventListener('input', triggerUpdate);
+        // Save selection antes de abrir modais
+        editor.addEventListener('mouseup', saveSelection);
         editor.addEventListener('keyup', (e) => {
+            saveSelection();
             if(['Enter', 'Backspace', 'Delete'].includes(e.key)) triggerUpdate();
         });
-        editor.addEventListener('mouseup', triggerUpdate);
+        editor.addEventListener('input', triggerUpdate);
 
-        // COLAR INTELIGENTE: Remove o lixo, mas MANTÉM OS PARÁGRAFOS
+        // Paste limpo (preserva quebras de linha)
         editor.addEventListener('paste', function(e) {
             e.preventDefault();
             const text = (e.originalEvent || e).clipboardData.getData('text/plain');
-
             const paragraphs = text.split(/\r?\n/).filter(line => line.trim() !== '');
-            const html = paragraphs.map(p => `<p>${p}</p>`).join('');
-
+            const html = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
             document.execCommand('insertHTML', false, html);
             triggerUpdate();
         });
 
-        document.execCommand('defaultParagraphSeparator', false, 'p');
+        // Close menus on outside click
+        document.addEventListener('click', (e) => {
+            const blocksMenu = document.getElementById('blocks-menu');
+            const blocksBtn = document.getElementById('blocks-btn');
+            if (!blocksMenu.contains(e.target) && !blocksBtn.contains(e.target)) {
+                blocksMenu.classList.add('hidden');
+            }
+        });
 
-        function switchTab(tabId) {
-            ['preview', 'code', 'settings'].forEach(id => {
-                document.getElementById(`tab-${id}`).classList.remove('block');
-                document.getElementById(`tab-${id}`).classList.add('hidden');
-                const btn = document.getElementById(`btn-tab-${id}`);
-                btn.classList.remove('text-blue-600', 'border-blue-600', 'bg-white');
-                btn.classList.add('text-slate-500', 'border-transparent');
-            });
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-            document.getElementById(`tab-${tabId}`).classList.add('block');
-            const activeBtn = document.getElementById(`btn-tab-${tabId}`);
-            activeBtn.classList.remove('text-slate-500', 'border-transparent');
-            activeBtn.classList.add('text-blue-600', 'border-blue-600', 'bg-white');
+        // ============= UTIL =============
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
+        function saveSelection() {
+            const sel = window.getSelection();
+            if (sel.rangeCount > 0) {
+                savedSelection = sel.getRangeAt(0).cloneRange();
+            }
+        }
+
+        function restoreSelection() {
+            if (savedSelection) {
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(savedSelection);
+            }
+        }
+
+        // ============= TOOLBAR =============
         function formatDoc(cmd, value = null) {
             document.execCommand(cmd, false, value);
             editor.focus();
             triggerUpdate();
         }
 
-        function applyColor(cmd, value, indicatorId) {
-            document.getElementById(indicatorId).style.backgroundColor = value;
-            formatDoc(cmd, value);
+        function toggleBlocksMenu() {
+            document.getElementById('blocks-menu').classList.toggle('hidden');
+        }
+        function closeBlocksMenu() {
+            document.getElementById('blocks-menu').classList.add('hidden');
         }
 
-        function addLink() {
-            const url = prompt('Digite a URL (ex: https://site.com):');
-            if (url) formatDoc('createLink', url);
+        // ============= MODAIS =============
+        function openLinkModal() {
+            saveSelection();
+            const sel = window.getSelection().toString();
+            if (!sel) {
+                showToast('Selecione um texto primeiro para criar o link', false);
+                return;
+            }
+            document.getElementById('modal-link').classList.remove('hidden');
+            setTimeout(() => document.getElementById('link-url').focus(), 50);
         }
 
-        // --- BLOCOS CUSTOMIZADOS HTML SEMÂNTICO (UL/LI e DIV) ---
-        function insertCustomBlock(type, event) {
-            event.preventDefault();
+        function confirmLink() {
+            const url = document.getElementById('link-url').value.trim();
+            const external = document.getElementById('link-external').checked;
+            if (!url) return;
+            restoreSelection();
+            if (external) {
+                document.execCommand('createLink', false, url);
+                // Adicionar target=_blank
+                const sel = window.getSelection();
+                if (sel.anchorNode && sel.anchorNode.parentElement && sel.anchorNode.parentElement.tagName === 'A') {
+                    sel.anchorNode.parentElement.setAttribute('target', '_blank');
+                    sel.anchorNode.parentElement.setAttribute('rel', 'noopener noreferrer');
+                }
+            } else {
+                document.execCommand('createLink', false, url);
+            }
+            document.getElementById('link-url').value = '';
+            document.getElementById('link-external').checked = false;
+            closeModal('modal-link');
+            triggerUpdate();
+        }
 
+        function openImageModal() {
+            saveSelection();
+            document.getElementById('modal-image').classList.remove('hidden');
+            setTimeout(() => document.getElementById('img-url').focus(), 50);
+        }
+
+        function confirmImage() {
+            const url = document.getElementById('img-url').value.trim();
+            const alt = document.getElementById('img-alt').value.trim();
+            const caption = document.getElementById('img-caption').value.trim();
+
+            if (!url) {
+                showToast('Cole a URL da imagem', false);
+                return;
+            }
+            if (!alt) {
+                showToast('Texto alternativo é obrigatório para SEO', false);
+                return;
+            }
+
+            restoreSelection();
+            let html;
+            if (caption) {
+                html = `<figure><img src="${url}" alt="${escapeHtml(alt)}" loading="lazy"><figcaption>${escapeHtml(caption)}</figcaption></figure><p><br></p>`;
+            } else {
+                html = `<img src="${url}" alt="${escapeHtml(alt)}" loading="lazy"><p><br></p>`;
+            }
+            document.execCommand('insertHTML', false, html);
+
+            document.getElementById('img-url').value = '';
+            document.getElementById('img-alt').value = '';
+            document.getElementById('img-caption').value = '';
+            closeModal('modal-image');
+            triggerUpdate();
+        }
+
+        function openSettings() {
+            document.getElementById('modal-settings').classList.remove('hidden');
+        }
+
+        function openPreviewModal() {
+            const html = generateInlineHTML();
+            document.getElementById('preview-content').innerHTML = html || '<p style="color:#999">Vazio — comece a escrever no editor.</p>';
+            document.getElementById('modal-preview').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // Click overlay to close
+        ['modal-link', 'modal-image', 'modal-preview', 'modal-settings'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) closeModal(id);
+            });
+        });
+
+        // ============= COR PRIMÁRIA =============
+        function updatePrimaryColor() {
+            const c = document.getElementById('cfg-primary').value;
+            document.getElementById('cfg-primary-text').value = c;
+            triggerUpdate();
+        }
+        function syncPrimaryText() {
+            const c = document.getElementById('cfg-primary-text').value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(c)) {
+                document.getElementById('cfg-primary').value = c;
+                triggerUpdate();
+            }
+        }
+
+        // ============= BLOCOS CUSTOMIZADOS =============
+        function insertCustomBlock(type) {
             const selection = window.getSelection();
             const selectedText = selection.toString().trim();
 
@@ -321,87 +619,264 @@
                 }
             }
 
-            const h3Color = document.getElementById('cfg-h3-color').value;
-            const pColor = document.getElementById('cfg-p-color').value;
-            const primaryColor = document.getElementById('cfg-h2-color').value;
-
+            const primary = document.getElementById('cfg-primary').value;
             let html = '';
 
-            // Agenda: É apenas uma lista (ul) com os itens formatados (li)
             if (type === 'event') {
                 const finalTitle = titleText || 'DD/MM – Título do Evento';
-                const finalDesc = descText || 'Descrição do evento aqui. Aperte Enter após o texto para sair.';
-
+                const finalDesc = descText || 'Descrição do evento aqui.';
                 html = `
-                <ul style="margin: 0 0 28px 0; padding: 0; list-style: none;">
-                    <li style="position: relative; padding-left: 24px; margin-bottom: 0;">
-                        <span contenteditable="false" style="position: absolute; left: 0; top: 8px; width: 8px; height: 8px; background-color: ${primaryColor}; border-radius: 50%; display: inline-block; user-select: none;"></span>
-                        <h4 style="margin: 0 0 8px 0; font-size: 20px; line-height: 1.4; font-weight: bold; color: ${h3Color};">${finalTitle}</h4>
-                        <p style="margin: 0; font-size: 16px; color: ${pColor}; line-height: 1.6;">${finalDesc}</p>
-                    </li>
-                </ul><p><br></p>`;
+<ul style="margin: 0 0 28px 0; padding: 0; list-style: none;">
+  <li style="position: relative; padding-left: 24px; margin-bottom: 0;">
+    <span contenteditable="false" style="position: absolute; left: 0; top: 8px; width: 8px; height: 8px; background-color: ${primary}; border-radius: 50%; display: inline-block; user-select: none;"></span>
+    <h4 style="margin: 0 0 8px 0; font-size: 20px; line-height: 1.4; font-weight: bold; color: #222;">${escapeHtml(finalTitle)}</h4>
+    <p style="margin: 0; font-size: 16px; color: #444; line-height: 1.6;">${finalDesc}</p>
+  </li>
+</ul><p><br></p>`;
             }
-            // Destaque: É apenas uma div com display flex
             else if (type === 'highlight') {
                 const finalTitle = titleText || 'Título em Destaque';
-                const finalDesc = descText || 'Texto informativo da caixa vai aqui. Perfeito para avisos.';
-
+                const finalDesc = descText || 'Texto informativo da caixa vai aqui.';
                 html = `
-                <div style="background-color: #fdf4f7; border: 1px solid #f9e2e9; border-radius: 12px; margin: 20px 0 36px 0; padding: 24px; display: flex; gap: 16px; align-items: flex-start;">
-                    <div contenteditable="false" style="color: ${primaryColor}; flex-shrink: 0; margin-top: 4px; user-select: none;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
-                    </div>
-                    <div>
-                        <h4 style="margin: 0 0 8px 0; font-size: 18px; font-weight: bold; color: ${h3Color};">${finalTitle}</h4>
-                        <p style="margin: 0; font-size: 14px; line-height: 1.6;">${finalDesc}</p>
-                    </div>
-                </div><p><br></p>`;
+<div style="background-color: #fdf4f7; border: 1px solid #f9e2e9; border-radius: 12px; margin: 20px 0 36px 0; padding: 24px; display: flex; gap: 16px; align-items: flex-start;">
+  <div contenteditable="false" style="color: ${primary}; flex-shrink: 0; margin-top: 4px; user-select: none;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+  </div>
+  <div>
+    <h4 style="margin: 0 0 8px 0; font-size: 18px; font-weight: bold; color: #222;">${escapeHtml(finalTitle)}</h4>
+    <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #444;">${finalDesc}</p>
+  </div>
+</div><p><br></p>`;
             }
-            // Checklist: Uma lista comum
             else if (type === 'check') {
                 let listItemsHtml = '';
                 if (selectedText) {
                     const lines = selectedText.split(/\r?\n/).filter(line => line.trim() !== '');
                     lines.forEach(line => {
-                        listItemsHtml += `<li style="margin-bottom: 12px; font-size: 16px; padding-left: 30px; position: relative;"><span contenteditable="false" style="color: ${primaryColor}; position: absolute; left: 0; font-weight: bold; user-select: none;">✔</span> ${line.trim()}</li>\n`;
+                        listItemsHtml += `<li style="margin-bottom: 12px; font-size: 16px; padding-left: 30px; position: relative;"><span contenteditable="false" style="color: ${primary}; position: absolute; left: 0; font-weight: bold; user-select: none;">✔</span> ${escapeHtml(line.trim())}</li>`;
                     });
                 } else {
                     listItemsHtml = `
-                        <li style="margin-bottom: 12px; font-size: 16px; padding-left: 30px; position: relative;"><span contenteditable="false" style="color: ${primaryColor}; position: absolute; left: 0; font-weight: bold; user-select: none;">✔</span> Item 1 da lista</li>
-                        <li style="margin-bottom: 12px; font-size: 16px; padding-left: 30px; position: relative;"><span contenteditable="false" style="color: ${primaryColor}; position: absolute; left: 0; font-weight: bold; user-select: none;">✔</span> Item 2 da lista</li>`;
+<li style="margin-bottom: 12px; font-size: 16px; padding-left: 30px; position: relative;"><span contenteditable="false" style="color: ${primary}; position: absolute; left: 0; font-weight: bold; user-select: none;">✔</span> Item 1 da lista</li>
+<li style="margin-bottom: 12px; font-size: 16px; padding-left: 30px; position: relative;"><span contenteditable="false" style="color: ${primary}; position: absolute; left: 0; font-weight: bold; user-select: none;">✔</span> Item 2 da lista</li>`;
                 }
-
-                html = `
-                <ul style="margin: 20px 0 36px 0; padding: 0; list-style: none;">
-                    ${listItemsHtml}
-                </ul><p><br></p>`;
+                html = `<ul style="margin: 20px 0 36px 0; padding: 0; list-style: none;">${listItemsHtml}</ul><p><br></p>`;
             }
 
             document.execCommand('insertHTML', false, html);
             triggerUpdate();
         }
 
+        // ============= UPDATE / RENDER =============
         let updateTimeout;
         function triggerUpdate() {
             clearTimeout(updateTimeout);
             updateTimeout = setTimeout(() => {
-                const finalHTML = generateInlineHTML();
-
-                if(editor.innerHTML.trim() === '' || editor.innerHTML === '<p><br></p>') {
-                    livePreview.innerHTML = `
-                        <div class="text-center text-slate-400 mt-20 flex flex-col items-center gap-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                            <p>O preview do HTML aparecerá aqui conforme você digita.</p>
-                        </div>
-                    `;
-                    outputCode.value = '';
-                } else {
-                    livePreview.innerHTML = finalHTML;
-                    outputCode.value = finalHTML;
-                }
+                updateStats();
+                updateSEOAnalysis();
             }, 300);
         }
 
+        function updateStats() {
+            const text = editor.innerText || '';
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            const minutes = Math.max(1, Math.ceil(words / 200));
+            document.getElementById('word-count').textContent = `${words} palavra${words !== 1 ? 's' : ''}`;
+            document.getElementById('read-time').textContent = `${minutes} min de leitura`;
+        }
+
+        // ============= SEO ANALYSIS =============
+        function updateSEOAnalysis() {
+            const keyword = keywordInput.value.trim().toLowerCase();
+            const text = editor.innerText || '';
+            const wordCount = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+
+            const checks = [];
+
+            // === ESTRUTURA / SEO ===
+            // Tamanho do artigo
+            if (wordCount === 0) {
+                checks.push({ type: 'bad', text: 'Comece a escrever o artigo', group: 'seo' });
+            } else if (wordCount < 300) {
+                checks.push({ type: 'warn', text: `Artigo curto (${wordCount} palavras, ideal 600+)`, group: 'seo' });
+            } else if (wordCount < 600) {
+                checks.push({ type: 'warn', text: `${wordCount} palavras (bom, ideal 600+)`, group: 'seo' });
+            } else {
+                checks.push({ type: 'ok', text: `${wordCount} palavras (ótimo!)`, group: 'seo' });
+            }
+
+            // H2 presence (estrutura)
+            const h2Count = editor.querySelectorAll('h2').length;
+            if (h2Count === 0 && wordCount > 100) {
+                checks.push({ type: 'bad', text: 'Adicione subtítulos H2 (estrutura SEO)', group: 'seo' });
+            } else if (h2Count >= 1) {
+                checks.push({ type: 'ok', text: `${h2Count} subtítulo(s) H2 no artigo`, group: 'seo' });
+            }
+
+            // === PALAVRA-CHAVE ===
+            if (!keyword) {
+                checks.push({ type: 'warn', text: 'Defina uma palavra-chave foco', group: 'seo' });
+            } else if (wordCount > 0) {
+                // Aparece em algum H2?
+                const h2s = editor.querySelectorAll('h2');
+                let kwInH2 = false;
+                h2s.forEach(h => { if (h.innerText.toLowerCase().includes(keyword)) kwInH2 = true; });
+                if (h2s.length > 0) {
+                    if (kwInH2) checks.push({ type: 'ok', text: 'Palavra-chave em pelo menos 1 H2', group: 'seo' });
+                    else checks.push({ type: 'warn', text: 'Use a palavra-chave em algum H2', group: 'seo' });
+                }
+
+                // Aparece no primeiro parágrafo?
+                const firstP = editor.querySelector('p');
+                if (firstP && firstP.innerText.trim().length > 0) {
+                    if (firstP.innerText.toLowerCase().includes(keyword)) {
+                        checks.push({ type: 'ok', text: 'Palavra-chave no 1º parágrafo', group: 'seo' });
+                    } else {
+                        checks.push({ type: 'warn', text: 'Inclua a palavra-chave no 1º parágrafo', group: 'seo' });
+                    }
+                }
+
+                // Densidade
+                const matches = (text.toLowerCase().match(new RegExp(escapeRegex(keyword), 'g')) || []).length;
+                const density = wordCount > 0 ? (matches * keyword.split(' ').length / wordCount) * 100 : 0;
+                if (matches === 0) {
+                    checks.push({ type: 'bad', text: 'Palavra-chave não aparece no texto', group: 'seo' });
+                } else if (density < 0.5) {
+                    checks.push({ type: 'warn', text: `Densidade baixa (${density.toFixed(1)}%, ideal 0.5–2.5%)`, group: 'seo' });
+                } else if (density > 3) {
+                    checks.push({ type: 'warn', text: `Densidade alta demais (${density.toFixed(1)}%)`, group: 'seo' });
+                } else {
+                    checks.push({ type: 'ok', text: `Densidade boa (${density.toFixed(1)}%, ${matches}x no texto)`, group: 'seo' });
+                }
+            }
+
+            // Imagens com alt
+            const imgs = editor.querySelectorAll('img');
+            const imgsNoAlt = Array.from(imgs).filter(img => !img.alt || img.alt.trim() === '');
+            if (imgs.length === 0 && wordCount > 200) {
+                checks.push({ type: 'warn', text: 'Considere adicionar imagens', group: 'seo' });
+            } else if (imgs.length > 0) {
+                if (imgsNoAlt.length === 0) {
+                    checks.push({ type: 'ok', text: `${imgs.length} imagem(ns) com texto alt`, group: 'seo' });
+                } else {
+                    checks.push({ type: 'bad', text: `${imgsNoAlt.length} imagem(ns) sem alt`, group: 'seo' });
+                }
+            }
+
+            // Links internos / externos
+            const domain = (document.getElementById('cfg-domain').value || '').toLowerCase();
+            const links = editor.querySelectorAll('a');
+            let internal = 0, external = 0;
+            links.forEach(a => {
+                const href = (a.href || '').toLowerCase();
+                if (domain && href.includes(domain)) internal++;
+                else if (href.startsWith('http')) external++;
+            });
+            if (links.length === 0 && wordCount > 200) {
+                checks.push({ type: 'warn', text: 'Adicione links (internos e/ou externos)', group: 'seo' });
+            } else {
+                if (internal > 0) checks.push({ type: 'ok', text: `${internal} link(s) interno(s)`, group: 'seo' });
+                else if (links.length > 0) checks.push({ type: 'warn', text: 'Considere links internos para outros artigos', group: 'seo' });
+                if (external > 0) checks.push({ type: 'ok', text: `${external} link(s) externo(s)`, group: 'seo' });
+            }
+
+            // === LEGIBILIDADE ===
+            // Parágrafos longos
+            const paragraphs = Array.from(editor.querySelectorAll('p')).filter(p => p.innerText.trim().length > 0);
+            const longPs = paragraphs.filter(p => p.innerText.split(/\s+/).length > 80);
+            if (paragraphs.length === 0 && wordCount > 0) {
+                checks.push({ type: 'warn', text: 'Sem parágrafos detectados', group: 'read' });
+            } else if (longPs.length > 0) {
+                checks.push({ type: 'warn', text: `${longPs.length} parágrafo(s) muito longo(s) (>80 palavras)`, group: 'read' });
+            } else if (paragraphs.length > 0) {
+                checks.push({ type: 'ok', text: 'Parágrafos com bom tamanho', group: 'read' });
+            }
+
+            // Frases longas
+            if (text.length > 0) {
+                const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 5);
+                const longSentences = sentences.filter(s => s.split(/\s+/).length > 25);
+                if (sentences.length > 0) {
+                    const ratio = (longSentences.length / sentences.length) * 100;
+                    if (ratio > 25) {
+                        checks.push({ type: 'warn', text: `${longSentences.length} frases longas (>25 palavras)`, group: 'read' });
+                    } else {
+                        checks.push({ type: 'ok', text: 'Frases com tamanho confortável', group: 'read' });
+                    }
+                }
+            }
+
+            // Subtítulos distribuídos
+            if (wordCount > 300) {
+                const sectionsAvg = h2Count > 0 ? wordCount / h2Count : wordCount;
+                if (sectionsAvg > 300) {
+                    checks.push({ type: 'warn', text: 'Adicione mais subtítulos para quebrar o texto', group: 'read' });
+                } else {
+                    checks.push({ type: 'ok', text: 'Bom uso de subtítulos', group: 'read' });
+                }
+            }
+
+            // Render checklists
+            renderChecklist('seo-checklist', checks.filter(c => c.group === 'seo'));
+            renderChecklist('readability-list', checks.filter(c => c.group === 'read'));
+
+            // Score
+            const score = calculateScore(checks);
+            updateScore(score);
+        }
+
+        function escapeRegex(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function renderChecklist(containerId, items) {
+            const container = document.getElementById(containerId);
+            if (items.length === 0) {
+                container.innerHTML = '<div class="text-xs text-slate-400 px-2">Sem informações</div>';
+                return;
+            }
+            container.innerHTML = items.map(item => {
+                const iconClass = item.type === 'ok' ? 'seo-ok' : item.type === 'warn' ? 'seo-warn' : 'seo-bad';
+                const iconChar = item.type === 'ok' ? '✓' : item.type === 'warn' ? '!' : '✕';
+                return `
+                    <div class="seo-item">
+                        <span class="seo-icon ${iconClass}">${iconChar}</span>
+                        <span class="text-slate-700">${item.text}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function calculateScore(checks) {
+            if (checks.length === 0) return 0;
+            const weights = { ok: 1, warn: 0.4, bad: 0 };
+            const total = checks.reduce((sum, c) => sum + weights[c.type], 0);
+            return Math.round((total / checks.length) * 100);
+        }
+
+        function updateScore(score) {
+            const ring = document.getElementById('score-ring');
+            const num = document.getElementById('score-num');
+            const label = document.getElementById('score-label');
+            const circumference = 2 * Math.PI * 34;
+            const offset = circumference - (score / 100) * circumference;
+            ring.style.strokeDashoffset = offset;
+            num.textContent = score;
+
+            let color = '#ef4444';
+            let lbl = 'Precisa melhorar';
+            if (score >= 80) { color = '#10b981'; lbl = 'Excelente!'; }
+            else if (score >= 60) { color = '#f59e0b'; lbl = 'Bom, pode melhorar'; }
+            else if (score >= 40) { color = '#f59e0b'; lbl = 'Em construção'; }
+            else if (score > 0) { color = '#ef4444'; lbl = 'Precisa melhorar'; }
+            else lbl = 'Comece a escrever';
+
+            ring.setAttribute('stroke', color);
+            num.style.color = color;
+            label.textContent = lbl;
+        }
+
+        // ============= GERAR HTML FINAL =============
         function generateInlineHTML() {
             const editorContent = editor.innerHTML;
             if(!editorContent) return "";
@@ -409,46 +884,45 @@
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = editorContent;
 
-            const fontFam = document.getElementById('cfg-font').value;
-            const pColor = document.getElementById('cfg-p-color').value;
-            const h2Color = document.getElementById('cfg-h2-color').value;
-            const h3Color = document.getElementById('cfg-h3-color').value;
-            const aColor = document.getElementById('cfg-a-color').value;
+            const primary = document.getElementById('cfg-primary').value;
             const useContainer = document.getElementById('cfg-use-container').checked;
 
             const baseStyles = {
-                p: `font-size: 16px; margin: 0 0 20px 0; color: ${pColor}; line-height: 1.8;`,
-                h2: `margin: 0 0 24px 0; font-size: 32px; line-height: 1.2; font-weight: bold; color: ${h2Color}; letter-spacing: -0.5px;`,
-                h3: `margin: 0 0 16px 0; font-size: 24px; line-height: 1.3; font-weight: bold; color: ${h3Color};`,
-                h4: `margin: 0 0 10px 0; font-size: 20px; line-height: 1.4; font-weight: bold; color: ${h3Color};`,
+                p: `font-size: 17px; margin: 0 0 20px 0; color: #444444; line-height: 1.8;`,
+                h2: `margin: 32px 0 16px 0; font-size: 30px; line-height: 1.2; font-weight: 700; color: ${primary}; letter-spacing: -0.5px;`,
+                h3: `margin: 28px 0 12px 0; font-size: 23px; line-height: 1.3; font-weight: 700; color: #222222;`,
+                h4: `margin: 24px 0 10px 0; font-size: 19px; line-height: 1.4; font-weight: 700; color: #222222;`,
                 strong: `font-weight: bold;`,
                 em: `font-style: italic;`,
-                blockquote: `border-left: 4px solid #cccccc; padding-left: 15px; margin: 20px 0; color: #555555; font-style: italic; background-color: #f8fafc; padding-top: 10px; padding-bottom: 10px;`,
-                a: `color: ${aColor}; text-decoration: underline;`,
-                ul: `margin: 0 0 20px 0; padding-left: 24px; list-style-type: disc; color: ${pColor};`,
-                ol: `margin: 0 0 20px 0; padding-left: 24px; list-style-type: decimal; color: ${pColor};`,
-                li: `margin-bottom: 8px; font-size: 16px;`
+                blockquote: `border-left: 4px solid ${primary}; padding: 12px 20px; margin: 24px 0; color: #555; font-style: italic; background-color: #fdf4f7; border-radius: 0 8px 8px 0;`,
+                a: `color: ${primary}; text-decoration: underline;`,
+                ul: `margin: 0 0 20px 0; padding-left: 24px; list-style-type: disc; color: #444;`,
+                ol: `margin: 0 0 20px 0; padding-left: 24px; list-style-type: decimal; color: #444;`,
+                li: `margin-bottom: 8px; font-size: 17px;`,
+                img: `max-width: 100%; height: auto; border-radius: 8px; margin: 20px 0; display: block;`,
+                figure: `margin: 24px 0;`,
+                figcaption: `font-size: 14px; color: #666; text-align: center; margin-top: 8px; font-style: italic;`
             };
 
-            tempDiv.querySelectorAll('*').forEach(el => {
-                if (el.tagName.toLowerCase() === 'font') {
-                    const span = document.createElement('span');
-                    if (el.color) span.style.color = el.color;
-                    span.innerHTML = el.innerHTML;
-                    el.parentNode.replaceChild(span, el);
-                }
-                if (el.tagName.toLowerCase() === 'b') {
-                    const strong = document.createElement('strong');
-                    strong.innerHTML = el.innerHTML;
-                    el.parentNode.replaceChild(strong, el);
-                }
-                if (el.tagName.toLowerCase() === 'i') {
-                    const em = document.createElement('em');
-                    em.innerHTML = el.innerHTML;
-                    el.parentNode.replaceChild(em, el);
-                }
+            // Normalizar tags antigas
+            tempDiv.querySelectorAll('font').forEach(el => {
+                const span = document.createElement('span');
+                if (el.color) span.style.color = el.color;
+                span.innerHTML = el.innerHTML;
+                el.parentNode.replaceChild(span, el);
+            });
+            tempDiv.querySelectorAll('b').forEach(el => {
+                const strong = document.createElement('strong');
+                strong.innerHTML = el.innerHTML;
+                el.parentNode.replaceChild(strong, el);
+            });
+            tempDiv.querySelectorAll('i').forEach(el => {
+                const em = document.createElement('em');
+                em.innerHTML = el.innerHTML;
+                el.parentNode.replaceChild(em, el);
             });
 
+            // Texto solto vira <p>
             Array.from(tempDiv.childNodes).forEach(node => {
                 if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '') {
                     const p = document.createElement('p');
@@ -457,18 +931,17 @@
                 }
             });
 
+            // Aplicar estilos inline
             tempDiv.querySelectorAll('*').forEach(el => {
                 const tag = el.tagName.toLowerCase();
                 let currentStyle = el.getAttribute('style') || '';
 
-                // Limpeza segura
                 if (currentStyle) {
                     currentStyle = currentStyle.replace(/--tw-[a-zA-Z0-9\-]+:\s*[^;]+;?/g, '');
                     currentStyle = currentStyle.replace(/font-size:\s*(medium|initial|inherit);?/gi, '');
                     currentStyle = currentStyle.replace(/\s+/g, ' ').trim();
                 }
 
-                // Protege blocos semânticos criados
                 const isCustomBlockChild = currentStyle.includes('display: flex') ||
                                            currentStyle.includes('position: absolute') ||
                                            el.hasAttribute('contenteditable');
@@ -486,25 +959,28 @@
                 el.removeAttribute('contenteditable');
             });
 
+            // Adicionar loading="lazy" em todas imagens
+            tempDiv.querySelectorAll('img').forEach(img => {
+                if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+            });
+
             let finalHTML = tempDiv.innerHTML;
 
-            // OTIMIZAÇÃO ELEMENTOR/WORDPRESS:
-            // 1. Limpa parágrafos vazios que causam buracos brancos gigantes no layout
-            finalHTML = finalHTML.replace(/<p>(\s*|<br>|&nbsp;)*<\/p>/gi, '');
-
-            // 2. Quebra de linha simples (\n) ao invés de dupla (\n\n) para não ativar o wpautop do Elementor
-            finalHTML = finalHTML.replace(/<\/div>|<\/p>|<\/h2>|<\/h3>|<\/h4>|<\/ul>|<\/ol>|<\/li>/gi, "$&\n");
+            // Remover parágrafos vazios (anti wpautop)
+            finalHTML = finalHTML.replace(/<p[^>]*>(\s*|<br\s*\/?>|&nbsp;)*<\/p>/gi, '');
+            finalHTML = finalHTML.replace(/<\/(div|p|h2|h3|h4|ul|ol|li|figure|blockquote)>/gi, "$&\n");
             finalHTML = finalHTML.trim();
 
             if (useContainer && finalHTML !== '') {
-                finalHTML = `<div class="taori-blog-content" style="color: ${pColor}; line-height: 1.8; font-family: ${fontFam};">\n${finalHTML}\n</div>`;
+                finalHTML = `<div class="taori-blog-content" style="color: #444444; line-height: 1.8; font-family: inherit;">\n${finalHTML}\n</div>`;
             }
 
             return finalHTML;
         }
 
+        // ============= COPY =============
         function processAndCopy() {
-            const html = outputCode.value;
+            const html = generateInlineHTML();
             if(!html) return showToast("O editor está vazio!", false);
 
             const textArea = document.createElement("textarea");
@@ -516,8 +992,7 @@
 
             try {
                 if (document.execCommand('copy')) {
-                    showToast("HTML Copiado com sucesso!", true);
-                    switchTab('code');
+                    showToast("HTML copiado! Cole no widget de Texto do Elementor.", true);
                 } else {
                     showToast("Falha ao copiar.", false);
                 }
@@ -527,10 +1002,11 @@
             document.body.removeChild(textArea);
         }
 
+        // ============= TOAST =============
         function showToast(message, success = true) {
             const toast = document.getElementById('toast');
             const msgEl = document.getElementById('toast-msg');
-            const svg = toast.querySelector('svg');
+            const svg = document.getElementById('toast-icon');
 
             msgEl.textContent = message;
             if(success) {
@@ -543,12 +1019,14 @@
 
             toast.classList.remove('hidden');
             toast.classList.add('toast-enter');
-            setTimeout(() => {
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
                 toast.classList.remove('toast-enter');
-            }, 3000);
+            }, 3500);
         }
 
+        // Init
         triggerUpdate();
     </script>
 </body>
